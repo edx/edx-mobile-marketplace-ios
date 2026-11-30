@@ -37,4 +37,9 @@ class BranchService: DeepLinkService {
     ) -> Bool {
         return Branch.getInstance().application(app, open: url, options: options)
     }
+    
+    // handle universal links (https://<prefix>.app.link/...) so Branch can resolve the payload
+    func handledUserActivity(_ userActivity: NSUserActivity) -> Bool {
+        return Branch.getInstance().continue(userActivity)
+    }
 }

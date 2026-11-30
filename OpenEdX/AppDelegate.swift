@@ -146,6 +146,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return false
     }
 
+    func application(
+        _ application: UIApplication,
+        continue userActivity: NSUserActivity,
+        restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
+    ) -> Bool {
+        guard let deepLinkManager = Container.shared.resolve(DeepLinkManager.self) else { return false }
+        return deepLinkManager.handledUserActivity(userActivity)
+    }
+
     private func initDI() {
         let navigation = UINavigationController()
         navigation.modalPresentationStyle = .fullScreen

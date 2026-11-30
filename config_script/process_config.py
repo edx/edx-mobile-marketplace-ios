@@ -192,6 +192,16 @@ class ConfigurationManager:
         else:
             print("Firebase config is empty. Skipping")
    
+    def add_uri_scheme_config(self, config, plist):
+        # URI_SCHEME: scheme emitted by web pages; WEB_URI_SCHEME: scheme for links from browsers/other apps
+        schemes = []
+        for value in (config.get('URI_SCHEME'), config.get('WEB_URI_SCHEME') or 'edx'):
+            if value and value not in schemes:
+                schemes.append(value)
+
+        if schemes:
+            self.add_url_scheme(schemes, plist, False)
+
     def add_branch_config(self, config, plist):
         branch = config.get('BRANCH', {})
         enabled = branch.get('ENABLED')
@@ -303,6 +313,7 @@ def process_plist_files(configuration_manager, plist_manager, config):
     configuration_manager.add_google_config(config, info_plist_content)
     configuration_manager.add_microsoft_config(config, info_plist_content)
     configuration_manager.add_branch_config(config, info_plist_content)
+    configuration_manager.add_uri_scheme_config(config, info_plist_content)
 
     configuration_manager.update_info_plist(info_plist_content, info_plist_path)
 
