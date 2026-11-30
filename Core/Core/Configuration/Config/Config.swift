@@ -31,6 +31,7 @@ public protocol ConfigProtocol {
     var segment: SegmentConfig { get }
     var program: DiscoveryConfig { get }
     var URIScheme: String { get }
+    var webURIScheme: String { get }
     var ecommerceURL: String? { get }
     var pushNotificationsEnabled: Bool { get }
     var recaptcha: RecaptchaConfig { get }
@@ -54,6 +55,7 @@ private enum ConfigKeys: String {
     case appstoreID = "APP_STORE_ID"
     case faq = "FAQ_URL"
     case URIScheme = "URI_SCHEME"
+    case webURIScheme = "WEB_URI_SCHEME"
     case ecommerceURL = "ECOMMERCE_URL"
     case pushNotificationsEnabled = "PUSH_NOTIFICATIONS_ENABLED"
 }
@@ -166,6 +168,12 @@ extension Config: ConfigProtocol {
     
     public var URIScheme: String {
         return string(for: ConfigKeys.URIScheme.rawValue) ?? ""
+    }
+    
+    // Scheme used for links opened from outside the app (browsers, other apps). Defaults to `edx`.
+    public var webURIScheme: String {
+        let scheme = string(for: ConfigKeys.webURIScheme.rawValue) ?? ""
+        return scheme.isEmpty ? "edx" : scheme
     }
     
     public var ecommerceURL: String? {
