@@ -284,6 +284,7 @@ struct MainScreenView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("xpert_chatbot_button")
                     .foregroundColor(Theme.Colors.accentColor)
+                    .hidden()
                 }
             case .profile:
                 Button(action: {

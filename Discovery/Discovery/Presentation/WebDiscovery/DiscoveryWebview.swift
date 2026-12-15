@@ -191,6 +191,7 @@ public struct DiscoveryWebview: View {
                     })
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("xpert_chatbot_button")
+                    .hidden()
                 }
             }
         }
