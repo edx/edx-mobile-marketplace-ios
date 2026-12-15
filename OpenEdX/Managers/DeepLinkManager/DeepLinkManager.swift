@@ -29,6 +29,13 @@ public protocol DeepLinkService {
         open url: URL,
         options: [UIApplication.OpenURLOptionsKey: Any]
     ) -> Bool
+    
+    // Universal links (e.g. https://edx.app.link/...) arrive as user activities.
+    func handledUserActivity(_ userActivity: NSUserActivity) -> Bool
+}
+
+public extension DeepLinkService {
+    func handledUserActivity(_ userActivity: NSUserActivity) -> Bool { false }
 }
 
 public class DeepLinkManager: NotificationsDeepLinkManager {
@@ -71,6 +78,8 @@ public class DeepLinkManager: NotificationsDeepLinkManager {
     private func servicesFor(config: ConfigProtocol) -> [DeepLinkService] {
         var deepServices: [DeepLinkService] = []
         // init deep link services
+        // URI scheme service must come first so Branch doesn't claim edxapp:// / edx:// URLs
+        deepServices.append(URISchemeService())
         if config.branch.enabled {
             deepServices.append(BranchService())
         }
@@ -96,6 +105,14 @@ public class DeepLinkManager: NotificationsDeepLinkManager {
         options: [UIApplication.OpenURLOptionsKey: Any] = [:]
     ) -> Bool {
         for service in services where service.handledURLWith(app: app, open: url, options: options) {
+            return true
+        }
+        return false
+    }
+    
+    // Handle universal links
+    func handledUserActivity(_ userActivity: NSUserActivity) -> Bool {
+        for service in services where service.handledUserActivity(userActivity) {
             return true
         }
         return false
