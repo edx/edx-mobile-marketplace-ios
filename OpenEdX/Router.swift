@@ -261,23 +261,14 @@ public class Router: AuthorizationRouter,
         discoveryType: DiscoveryWebviewType,
         sourceScreen: LogistrationSourceScreen
     ) {
-        let view = DiscoveryWebview(
-            viewModel: Container.shared.resolve(
-                DiscoveryWebviewViewModel.self,
-                argument: sourceScreen)!,
-            router: Container.shared.resolve(DiscoveryRouter.self)!,
-            supportsElevatedTabBar: false,
-            discoveryType: discoveryType,
-            pathID: pathID,
-            subscriptionBannerViewModel: Container.shared.resolve(
-                SubscriptionAlertBannerViewModel.self,
-                argument: SubscriptionBannerScreen.discovery
-            )!
-        )
-        
-        DispatchQueue.main.async { [weak self] in
-            let controller = UIHostingController(rootView: view)
-            self?.navigationController.pushViewController(controller, animated: true)
+        let config = Container.shared.resolve(ConfigProtocol.self)!
+        switch discoveryType {
+        case .courseDetail:
+            openInBrowser(pathID: pathID, template: config.discovery.webview.courseDetailTemplate)
+        case .programDetail:
+            openInBrowser(pathID: pathID, template: config.discovery.webview.programDetailTemplate)
+        case .discovery:
+            break
         }
     }
     
@@ -285,6 +276,11 @@ public class Router: AuthorizationRouter,
         pathID: String,
         viewType: ProgramViewType
     ) {
+        if viewType == .programDetail {
+            let config = Container.shared.resolve(ConfigProtocol.self)!
+            openInBrowser(pathID: pathID, template: config.program.webview.programDetailTemplate)
+            return
+        }
         let view = ProgramWebviewView(
             viewModel: Container.shared.resolve(ProgramWebviewViewModel.self)!,
             router: Container.shared.resolve(DiscoveryRouter.self)!,
@@ -293,6 +289,19 @@ public class Router: AuthorizationRouter,
         )
         let controller = UIHostingController(rootView: view)
         navigationController.pushViewController(controller, animated: true)
+    }
+    
+    /// Course and program pages identified by a path ID open in the device's default browser.
+    private func openInBrowser(pathID: String, template: String?) {
+        guard let template,
+              let url = URL(string: template.replacingOccurrences(
+                of: URIString.pathPlaceHolder.rawValue,
+                with: pathID
+              ))
+        else { return }
+        DispatchQueue.main.async {
+            UIApplication.shared.open(url, options: [:])
+        }
     }
     
     public func showDiscoverySearch(searchQuery: String? = nil) {

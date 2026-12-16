@@ -224,35 +224,41 @@ private struct CourseStateView: View {
     var body: some View {
         switch viewModel.courseState() {
         case .enrollOpen:
-            Group {
-            if viewModel.connectivity.isInternetAvaliable {
-                    StyledButton(DiscoveryLocalization.Details.enrollNow, action: {
-                        if !viewModel.userloggedIn {
-                            viewModel.router.showRegisterScreen(
-                                sourceScreen: .courseDetail(
-                                    courseDetails.courseID,
-                                    courseDetails.courseTitle)
-                            )
-                        } else {
-                            Task {
-                                await viewModel.enrollToCourse(id: courseDetails.courseID)
+            if viewModel.isEnrollmentAllowed {
+                Group {
+                if viewModel.connectivity.isInternetAvaliable {
+                        StyledButton(DiscoveryLocalization.Details.enrollNow, action: {
+                            if !viewModel.userloggedIn {
+                                viewModel.router.showRegisterScreen(
+                                    sourceScreen: .courseDetail(
+                                        courseDetails.courseID,
+                                        courseDetails.courseTitle)
+                                )
+                            } else {
+                                Task {
+                                    await viewModel.enrollToCourse(id: courseDetails.courseID)
+                                }
                             }
-                        }
-                    })
-                    .padding(16)
-                } else {
-                    HStack(alignment: .center, spacing: 10) {
-                        CoreAssets.noWifiMini.swiftUIImage
-                            .renderingMode(.template)
-                            .foregroundStyle(Theme.Colors.warning)
-                        Text(DiscoveryLocalization.Details.enrollmentNoInternet)
-                            .multilineTextAlignment(.leading)
-                            .font(Theme.Fonts.titleSmall)
-                        Spacer()
-                    }.cardStyle(paddingAll: 12, bgColor: Theme.Colors.textInputUnfocusedBackground, strokeColor: .clear)
+                        })
+                        .padding(16)
+                    } else {
+                        HStack(alignment: .center, spacing: 10) {
+                            CoreAssets.noWifiMini.swiftUIImage
+                                .renderingMode(.template)
+                                .foregroundStyle(Theme.Colors.warning)
+                            Text(DiscoveryLocalization.Details.enrollmentNoInternet)
+                                .multilineTextAlignment(.leading)
+                                .font(Theme.Fonts.titleSmall)
+                            Spacer()
+                        }.cardStyle(
+                            paddingAll: 12,
+                            bgColor: Theme.Colors.textInputUnfocusedBackground,
+                            strokeColor: .clear
+                        )
+                    }
                 }
+                .accessibilityIdentifier("enroll_button")
             }
-            .accessibilityIdentifier("enroll_button")
         case .enrollClose:
             Text(DiscoveryLocalization.Details.enrollmentDateIsOver)
                 .multilineTextAlignment(.center)
@@ -280,7 +286,7 @@ private struct CourseStateView: View {
                         courseEnd: courseDetails.courseEnd,
                         enrollmentStart: courseDetails.enrollmentStart,
                         enrollmentEnd: courseDetails.enrollmentEnd,
-                        title: title,
+                        title: courseDetails.courseTitle,
                         org: courseDetails.org,
                         courseRawImage: courseDetails.courseRawImage,
                         coursewareAccess: nil,

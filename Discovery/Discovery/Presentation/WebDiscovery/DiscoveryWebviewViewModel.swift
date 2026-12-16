@@ -133,8 +133,11 @@ extension DiscoveryWebviewViewModel: WebViewNavigationDelegate {
         shouldLoad request: URLRequest,
         navigationAction: WKNavigationAction
     ) async -> Bool {
-        guard let URL = request.url else { return false }
-        
+        guard var URL = request.url else { return false }
+//        #if DEBUG
+//        URL = CourseInfoSimulation.apply(to: URL, uriScheme: config.URIScheme) // SIMULATION HOOK
+//        #endif
+
         if let urlAction = urlAction(from: URL),
            await handleNavigation(url: URL, urlAction: urlAction) {
             return true
@@ -151,39 +154,7 @@ extension DiscoveryWebviewViewModel: WebViewNavigationDelegate {
         }
         
         if let url = request.url, outsideLink || capturedLink || externalLink, UIApplication.shared.canOpenURL(url) {
-            analytics.externalLinkOpen(url: url.absoluteString, screen: sourceScreen.value ?? "")
-            
-            let actions = [
-                UIAlertAction(
-                    title: CoreLocalization.Webview.Alert.continue,
-                    style: .default,
-                    handler: { [weak self] _ in
-                        UIApplication.shared.open(url, options: [:])
-                        self?.analytics.externalLinkOpenAction(
-                            url: url.absoluteString,
-                            screen: self?.sourceScreen.value ?? "",
-                            action: "continue"
-                        )
-                    }
-                ),
-                UIAlertAction(
-                    title: CoreLocalization.Webview.Alert.cancel,
-                    style: .default,
-                    handler: { [weak self] _ in
-                        self?.analytics.externalLinkOpenAction(
-                            url: url.absoluteString,
-                            screen: self?.sourceScreen.value ?? "",
-                            action: "cancel"
-                        )
-                    }
-                )
-            ]
-            
-            router.presentNativeAlert(
-                title: DiscoveryLocalization.Alert.leavingAppTitle,
-                message: DiscoveryLocalization.Alert.leavingAppMessage,
-                actions: actions
-            )
+            openExternally(url: url)
             return true
         }
         
@@ -207,24 +178,26 @@ extension DiscoveryWebviewViewModel: WebViewNavigationDelegate {
                 await enrollTo(courseID: courseID)
             }
         case .courseDetail:
-            guard let pathID = detailPathID(from: url) else { return false }
+            // Native route when the URL carries a course run key; otherwise the external browser.
+            if let courseID = detailCourseID(from: url) {
+                analytics.discoveryScreenEvent(event: .viewCourseClicked, biValue: .viewCourseClicked)
+                await openNativeCourse(courseID: courseID)
+                return true
+            }
+            guard let pathID = detailPathID(from: url) else {
+                // Neither a usable `course_id` nor a `path_id`: don't hand the app's own scheme to iOS.
+                errorMessage = CoreLocalization.Error.unknownError
+                return true
+            }
             analytics.discoveryScreenEvent(event: .viewCourseClicked, biValue: .viewCourseClicked)
-            router.showWebDiscoveryDetails(
-                pathID: pathID,
-                discoveryType: .courseDetail(pathID),
-                sourceScreen: sourceScreen
-            )
+            openInBrowser(pathID: pathID, template: config.discovery.webview.courseDetailTemplate)
         case .enrolledCourseDetail:
             return showCourseDetails()
             
         case .programDetail:
             guard let pathID = programDetailPathId(from: url) else { return false }
             analytics.discoveryScreenEvent(event: .discoveryProgramInfo, biValue: .discoveryProgramInfo)
-            router.showWebDiscoveryDetails(
-                pathID: pathID,
-                discoveryType: .programDetail(pathID),
-                sourceScreen: sourceScreen
-            )
+            openInBrowser(pathID: pathID, template: config.discovery.webview.programDetailTemplate)
             
         default:
             break
@@ -241,6 +214,50 @@ extension DiscoveryWebviewViewModel: WebViewNavigationDelegate {
         return path
     }
     
+    private func detailCourseID(from url: URL) -> String? {
+        guard isValidAppURLScheme(url),
+              url.appURLHost == WebviewActions.courseDetail.rawValue else { return nil }
+        return url.courseRunKey
+    }
+
+    /// Opens the native `CourseDetailsView`, which picks its CTA from the learner's state.
+    @MainActor
+    private func openNativeCourse(courseID: String) async {
+        showProgress = true
+        defer { showProgress = false }
+        do {
+            let details = try await interactor.getCourseDetails(courseID: courseID)
+            router.showCourseDetais(courseID: details.courseID, title: details.courseTitle)
+        } catch {
+            if error.isInternetError || error is NoCachedDataError {
+                errorMessage = CoreLocalization.Error.slowOrNoInternetConnection
+            } else {
+                errorMessage = CoreLocalization.Error.unknownError
+            }
+        }
+    }
+
+    @MainActor
+    private func openInBrowser(pathID: String, template: String?) {
+        guard let template,
+              let url = URL(string: template.replacingOccurrences(
+                of: URIString.pathPlaceHolder.rawValue,
+                with: pathID
+              ))
+        else {
+            errorMessage = CoreLocalization.Error.unknownError
+            return
+        }
+        openExternally(url: url)
+    }
+
+    /// Opens the URL in the device's default browser.
+    @MainActor
+    private func openExternally(url: URL) {
+        analytics.externalLinkOpen(url: url.absoluteString, screen: sourceScreen.value ?? "")
+        UIApplication.shared.open(url, options: [:])
+    }
+
     private func parse(url: URL) -> (courseId: String?, emailOptIn: Bool)? {
         guard isValidAppURLScheme(url) else { return nil }
         
@@ -288,3 +305,39 @@ extension DiscoveryWebviewViewModel: WebViewNavigationDelegate {
         self.webViewError = true
     }
 }
+
+#if DEBUG
+// MARK: - Course info simulation (DEBUG builds only)
+// Simulates the web sending `course_id` in `edxapp://course_info` before the web change ships.
+// Every course card tap gets `courseID` below, whatever card was tapped.
+// Hook:   the line marked `SIMULATION HOOK` in `webView(_:shouldLoad:navigationAction:)`.
+// Unhook: set `isEnabled = false`, or delete the hook line and this block.
+@MainActor
+enum CourseInfoSimulation {
+    static var isEnabled = true
+
+    // One ID for every tap. Alternatives:
+    //   "course-v1:DartmouthX+DT-DA.4X+1T2025"
+    //   "course-v1:edx+iap_fbe+2023_T1"
+    static var courseID = "course-v1:edx+iap_fbe+2023_T1"
+
+    static func apply(to url: URL, uriScheme: String) -> URL {
+        guard isEnabled,
+              !courseID.isEmpty,
+              url.scheme == uriScheme,
+              url.appURLHost == WebviewActions.courseDetail.rawValue,
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.queryItems?.contains(where: { $0.name == URLParameterKeys.courseId.rawValue }) != true
+        else { return url }
+
+        // Added as-is, not percent-encoded: ":" and "+" stay literal in the query.
+        var items = components.queryItems ?? []
+        items.append(URLQueryItem(name: URLParameterKeys.courseId.rawValue, value: courseID))
+        components.queryItems = items
+
+        let simulated = components.url ?? url
+        print("[CourseInfoSimulation] \(url.absoluteString) -> \(simulated.absoluteString)")
+        return simulated
+    }
+}
+#endif

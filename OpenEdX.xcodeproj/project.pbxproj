@@ -72,9 +72,9 @@
 		A59702292B83C87900CA064C /* FirebaseAnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59702282B83C87900CA064C /* FirebaseAnalyticsService.swift */; };
 		A5BD3E302B83B0F7006A8983 /* SegmentFirebase in Frameworks */ = {isa = PBXBuildFile; productRef = A5BD3E2F2B83B0F7006A8983 /* SegmentFirebase */; };
 		A5C10D8F2B861A70008E864D /* SegmentAnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C10D8E2B861A70008E864D /* SegmentAnalyticsService.swift */; };
+		B7A10C022EC0000100AB1234 /* URISchemeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A10C012EC0000100AB1234 /* URISchemeService.swift */; };
 		BA3042792B1F7147009B64B7 /* MSAL in Frameworks */ = {isa = PBXBuildFile; productRef = BA3042782B1F7147009B64B7 /* MSAL */; };
 		BA7468762B96201D00793145 /* DeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA7468752B96201D00793145 /* DeepLinkRouter.swift */; };
-		CC11CB182E3D08D760DE6283 /* Pods_App_OpenEdX.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E01E4D206278EB8B8FAC456 /* Pods_App_OpenEdX.framework */; };
 		D38AD74B2F7D23300092909E /* DataDogFeatureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D38AD74A2F7D23300092909E /* DataDogFeatureManager.swift */; };
 		D38AD74D2F7D238E0092909E /* CertificatePreviewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D38AD74C2F7D238E0092909E /* CertificatePreviewManager.swift */; };
 		D39950082EDCB82100B81F8A /* FirebaseAnalyticsTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D39950072EDCB81800B81F8A /* FirebaseAnalyticsTracker.swift */; };
@@ -167,12 +167,13 @@
 		A59568982B616D9400ED4F90 /* PushLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushLink.swift; sourceTree = "<group>"; };
 		A59702282B83C87900CA064C /* FirebaseAnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAnalyticsService.swift; sourceTree = "<group>"; };
 		A5C10D8E2B861A70008E864D /* SegmentAnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentAnalyticsService.swift; sourceTree = "<group>"; };
+		B7A10C012EC0000100AB1234 /* URISchemeService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = URISchemeService.swift; sourceTree = "<group>"; };
 		BA7468752B96201D00793145 /* DeepLinkRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouter.swift; sourceTree = "<group>"; };
+		CCDAA7F43116489EE329B28F /* Pods-App-OpenEdX.releasedev.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App-OpenEdX.releasedev.xcconfig"; path = "Target Support Files/Pods-App-OpenEdX/Pods-App-OpenEdX.releasedev.xcconfig"; sourceTree = "<group>"; };
 		D38AD74A2F7D23300092909E /* DataDogFeatureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataDogFeatureManager.swift; sourceTree = "<group>"; };
 		D38AD74C2F7D238E0092909E /* CertificatePreviewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificatePreviewManager.swift; sourceTree = "<group>"; };
 		D39950072EDCB81800B81F8A /* FirebaseAnalyticsTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAnalyticsTracker.swift; sourceTree = "<group>"; };
 		E0D6E6A22B1626B10089F9C9 /* Theme.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Theme.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		FC2B987A8D9A198BFFC4A85D /* Pods-App-OpenEdX.releaseprod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App-OpenEdX.releaseprod.xcconfig"; path = "Target Support Files/Pods-App-OpenEdX/Pods-App-OpenEdX.releaseprod.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -426,6 +427,7 @@
 			isa = PBXGroup;
 			children = (
 				A5462D9B2B864AE0003B96A5 /* BranchService.swift */,
+				B7A10C012EC0000100AB1234 /* URISchemeService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -637,6 +639,7 @@
 				0293A2032A6FCA590090A336 /* CorePersistence.swift in Sources */,
 				0770DE1E28D084E8006D8A5D /* AppAssembly.swift in Sources */,
 				A5462D9C2B864AE0003B96A5 /* BranchService.swift in Sources */,
+				B7A10C022EC0000100AB1234 /* URISchemeService.swift in Sources */,
 				94AE32322D8838E400FA048D /* Payload.swift in Sources */,
 				D38AD74B2F7D23300092909E /* DataDogFeatureManager.swift in Sources */,
 				A50066932B614DCD0024680B /* FCMListener.swift in Sources */,

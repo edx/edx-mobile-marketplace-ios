@@ -270,22 +270,6 @@ struct MainScreenView: View {
             switch viewModel.selection {
             case .dashboard:
                 notificationBell
-            case .discovery:
-                if viewModel.config.discovery.type == .webview {
-                    Button(action: {
-                        viewModel.discoveryWebviewViewModel.openXpertChatbot()
-                    }, label: {
-                        CoreAssets.xpertLogo.swiftUIImage
-                            .renderingMode(.original)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 24)
-                    })
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("xpert_chatbot_button")
-                    .foregroundColor(Theme.Colors.accentColor)
-                    .hidden()
-                }
             case .profile:
                 Button(action: {
                     let router = Container.shared.resolve(ProfileRouter.self)!

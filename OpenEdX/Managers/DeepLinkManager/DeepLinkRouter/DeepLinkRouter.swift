@@ -88,6 +88,11 @@ extension Router: DeepLinkRouter {
     ) {
         switch link.type {
         case .discoveryCourseDetail:
+            if pathID.isCourseRunKey {
+                showTabScreen(tab: .discovery)
+                showCourseDetais(courseID: pathID, title: "")
+                return
+            }
             if hostDiscoveryWebview?.rootView.pathID == pathID {
                 return
             }
@@ -98,13 +103,11 @@ extension Router: DeepLinkRouter {
                 sourceScreen: .discovery
             )
         case .discoveryProgramDetail:
-            if hostProgramWebviewView?.rootView.pathID == pathID {
-                return
-            }
             showTabScreen(tab: .discovery)
-            showWebProgramDetails(
+            showWebDiscoveryDetails(
                 pathID: pathID,
-                viewType: .programDetail
+                discoveryType: .programDetail(pathID),
+                sourceScreen: .discovery
             )
         default:
             break

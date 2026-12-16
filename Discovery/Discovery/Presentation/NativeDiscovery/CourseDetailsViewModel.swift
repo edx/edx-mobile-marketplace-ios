@@ -104,6 +104,11 @@ public class CourseDetailsViewModel: ObservableObject {
         }
     }
     
+    /// Webview Discovery offers no enrollment on the native course page.
+    var isEnrollmentAllowed: Bool {
+        config.discovery.type != .webview
+    }
+    
     func showCourseVideo() {
         guard let youtubeURL = URL(string: courseDetails?.courseVideoURL ?? "") else { return }
         let httpsURL = youtubeURL.absoluteString.replacingOccurrences(of: "http://", with: "https://")
