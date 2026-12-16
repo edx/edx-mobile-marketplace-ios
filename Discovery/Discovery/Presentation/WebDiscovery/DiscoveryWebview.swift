@@ -175,34 +175,22 @@ public struct DiscoveryWebview: View {
                 (viewModel.sourceScreen == .default && discoveryType == .discovery)
         )
         .navigationTitle(supportsElevatedTabBar ? "" : CoreLocalization.Mainscreen.discovery)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                if !supportsElevatedTabBar,
-                   discoveryType == .discovery,
-                   viewModel.config.discovery.type == .webview {
-                    Button(action: {
-                        viewModel.openXpertChatbot()
-                    }, label: {
-                        CoreAssets.xpertLogo.swiftUIImage
-                            .renderingMode(.original)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 24)
-                    })
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("xpert_chatbot_button")
-                    .hidden()
-                }
-            }
-        }
         .background(Theme.Colors.background.ignoresSafeArea())
         .onFirstAppear {
-            if case let .courseDetail(pathID, _) = viewModel.sourceScreen {
-                viewModel.router.showWebDiscoveryDetails(
-                    pathID: pathID,
-                    discoveryType: .courseDetail(pathID),
-                    sourceScreen: .discovery
-                )
+            if case let .courseDetail(value, title) = viewModel.sourceScreen {
+                // Returning from login: the value is a course run key from the native page,
+                // or a path ID from the web course page.
+                if value.isCourseRunKey {
+                    DispatchQueue.main.async {
+                        viewModel.router.showCourseDetais(courseID: value, title: title)
+                    }
+                } else {
+                    viewModel.router.showWebDiscoveryDetails(
+                        pathID: value,
+                        discoveryType: .courseDetail(value),
+                        sourceScreen: .discovery
+                    )
+                }
             } else if case let .programDetails(pathID) = viewModel.sourceScreen {
                 viewModel.router.showWebDiscoveryDetails(
                     pathID: pathID,

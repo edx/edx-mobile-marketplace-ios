@@ -129,16 +129,7 @@ extension ProgramWebviewViewModel: WebViewNavigationDelegate {
         }
         
         if let url = request.url, outsideLink || capturedLink || externalLink, UIApplication.shared.canOpenURL(url) {
-            router.presentAlert(
-                alertTitle: DiscoveryLocalization.Alert.leavingAppTitle,
-                alertMessage: DiscoveryLocalization.Alert.leavingAppMessage,
-                positiveAction: CoreLocalization.Webview.Alert.continue,
-                onCloseTapped: { [weak self] in
-                    self?.router.dismiss(animated: true)
-                }, okTapped: {
-                    UIApplication.shared.open(url, options: [:])
-                }, type: .default(positiveAction: CoreLocalization.Webview.Alert.continue, image: nil)
-            )
+            await UIApplication.shared.open(url, options: [:])
             return true
         }
         if let url = request.url {
@@ -161,7 +152,15 @@ extension ProgramWebviewViewModel: WebViewNavigationDelegate {
                 await enrollTo(courseID: courseID)
             }
         case .courseDetail:
-            guard let pathID = detailPathID(from: url) else { return false }
+            // Native page when the URL carries a course run key; otherwise the external browser.
+            if let courseID = url.courseRunKey {
+                router.showCourseDetais(courseID: courseID, title: "")
+                return true
+            }
+            guard let pathID = detailPathID(from: url) else {
+                errorMessage = CoreLocalization.Error.unknownError
+                return true
+            }
             router.showWebDiscoveryDetails(
                 pathID: pathID,
                 discoveryType: .courseDetail(pathID),
